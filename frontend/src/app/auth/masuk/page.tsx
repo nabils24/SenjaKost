@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from 'next/navigation';
 import Navbar from "@/components/Navigasi/navbar";
 
-export default function Login() {
+
+export default function LoginKos() {
     const [formData, setFormData] = useState({
         email: "",
         password: "",
@@ -21,24 +22,30 @@ export default function Login() {
         e.preventDefault();
         setLoading(true);
         setMessage("");
+
         try {
-            const response = await fetch("http://localhost:3001/users/login/admin", {
+            const response = await fetch("http://localhost:5000/user/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData),
             });
+
             const data = await response.json();
+
             if (response.ok) {
                 sessionStorage.setItem("user", JSON.stringify(data));
                 setMessage("Login berhasil!");
-                if (data.data.userAdmin.email == 'admin@admin.com') {
+
+                // Cek role user (pemilik kos atau penyewa)
+                if (data.data?.role === "owner") {
                     setTimeout(() => {
-                        router.push("http://localhost:3000/admin");
-                    }, 2000);
-                } else{
+                        alert("Anda akan diarahkan ke halaman Owner.");
+                        router.push("http://localhost:3000/owner");
+                    }, 1500);
+                } else if (data.data?.role === "society") {
                     setTimeout(() => {
                         router.push("http://localhost:3000");
-                    }, 2000);
+                    }, 1500);
                 }
             } else {
                 setMessage(data.message || "Email atau password salah");
@@ -53,9 +60,12 @@ export default function Login() {
     return (
         <main>
             <Navbar />
-            <div className="flex justify-center items-center h-screen bg-pink-200">
-                <div className="max-w-md w-full p-6 bg-white shadow-lg rounded-lg">
-                    <h2 className="text-2xl font-bold text-center mb-4">Masuk Akun</h2>
+            <div className="flex justify-center items-center h-screen bg-orange-200">
+                <div className="max-w-md w-full p-6 bg-white shadow-lg rounded-xl">
+                    <h2 className="text-2xl font-bold text-center mb-4 text-orange-600">
+                        Masuk ke Akun SenjaKost
+                    </h2>
+
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <label className="block">
                             <span className="text-gray-700">Email</span>
@@ -65,10 +75,11 @@ export default function Login() {
                                 value={formData.email}
                                 onChange={handleChange}
                                 className="input input-bordered w-full"
-                                placeholder="Email Kamu"
+                                placeholder="Masukkan email kamu"
                                 required
                             />
                         </label>
+
                         <label className="block">
                             <span className="text-gray-700">Password</span>
                             <input
@@ -77,19 +88,23 @@ export default function Login() {
                                 value={formData.password}
                                 onChange={handleChange}
                                 className="input input-bordered w-full"
-                                placeholder="Password"
+                                placeholder="Masukkan password"
                                 required
                             />
                         </label>
+
                         <button
                             type="submit"
-                            className="btn bg-pink-300 hover:bg-pink-600 w-full"
+                            className="btn bg-orange-400 hover:bg-orange-600 w-full text-white font-semibold"
                             disabled={loading}
                         >
-                            {loading ? "Mengirim..." : "Masuk"}
+                            {loading ? "Memproses..." : "Masuk"}
                         </button>
+
                         {message && (
-                            <p className="text-center text-sm mt-2 text-red-500">{message}</p>
+                            <p className="text-center text-sm mt-2 text-red-500">
+                                {message}
+                            </p>
                         )}
                     </form>
                 </div>

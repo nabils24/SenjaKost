@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Naffie's Restaurant",
-  description: "Naffie's Restaurant",
+  title: "SenjaKost - Find Your Perfect Stay",
+  description: "SenjaKost - Find Your Perfect Stay",
 };
 
 export default function RootLayout({
